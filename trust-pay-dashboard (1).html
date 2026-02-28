@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustPay — 3자 신뢰 결제 플랫폼</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #dbeafe;
+    --surface: #eff6ff;
+    --surface2: #e0f0ff;
+    --border: #bfdbfe;
+    --border2: #93c5fd;
+    --text: #1e3a5f;
+    --text2: #2563a8;
+    --text3: #4a90d9;
+
+    --client: #3b82f6;
+    --client-soft: rgba(59,130,246,0.12);
+    --client-glow: rgba(59,130,246,0.3);
+
+    --worker: #10b981;
+    --worker-soft: rgba(16,185,129,0.12);
+    --worker-glow: rgba(16,185,129,0.3);
+
+    --platform: #f59e0b;
+    --platform-soft: rgba(245,158,11,0.12);
+    --platform-glow: rgba(245,158,11,0.3);
+
+    --danger: #ef4444;
+    --success: #22c55e;
+    --accent: #2563eb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Pretendard', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG Noise */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* LOGIN SCREEN */
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: var(--bg);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+
+  #login-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.96);
+  }
+
+  .login-container {
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .login-logo .brand {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb, #0284c7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .login-logo .tagline {
+    color: var(--text2);
+    font-size: 26px;
+    margin-top: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .role-cards {
+    display: grid;
+    gap: 12px;
+  }
+
+  .role-card {
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .role-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .role-card.client::before { background: #fef08a; }
+  .role-card.client { background: #fefce8; border-color: #fde047; }
+  .role-card.worker::before { background: var(--worker-soft); }
+  .role-card.platform::before { background: var(--platform-soft); }
+
+  .role-card:hover::before { opacity: 1; }
+  .role-card:hover { transform: translateY(-2px); }
+
+  .role-card.client:hover { border-color: #eab308; box-shadow: 0 8px 32px rgba(234,179,8,0.35); background: #fef9c3; }
+  .role-card.worker:hover { border-color: var(--worker); box-shadow: 0 8px 32px var(--worker-glow); }
+  .role-card.platform:hover { border-color: var(--platform); box-shadow: 0 8px 32px var(--platform-glow); }
+
+  .role-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .role-card.client .role-icon { background: var(--client-soft); }
+  .role-card.worker .role-icon { background: var(--worker-soft); }
+  .role-card.platform .role-icon { background: var(--platform-soft); }
+
+  .role-info h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .role-card.client .role-info h3 { color: var(--client); }
+  .role-card.worker .role-info h3 { color: var(--worker); }
+  .role-card.platform .role-info h3 { color: var(--platform); }
+
+  .role-info p {
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .role-arrow {
+    margin-left: auto;
+    color: var(--text3);
+    font-size: 18px;
+    transition: transform 0.3s, color 0.3s;
+  }
+
+  .role-card:hover .role-arrow {
+    transform: translateX(4px);
+    color: var(--text2);
+  }
+
+  /* MAIN APP */
+  #app {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  #app.visible { display: block; }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    height: 60px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(219,234,254,0.92);
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    gap: 16px;
+  }
+
+  .topbar-brand {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .topbar-sep { width: 1px; height: 20px; background: var(--border2); }
+
+  .project-title {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 500;
+  }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .role-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .role-badge.client { background: var(--client-soft); color: var(--client); border: 1px solid rgba(59,130,246,0.3); }
+  .role-badge.worker { background: var(--worker-soft); color: var(--worker); border: 1px solid rgba(16,185,129,0.3); }
+  .role-badge.platform { background: var(--platform-soft); color: var(--platform); border: 1px solid rgba(245,158,11,0.3); }
+
+  .logout-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Pretendard', sans-serif;
+  }
+
+  .logout-btn:hover { background: var(--border2); color: var(--text); }
+
+  /* MAIN LAYOUT */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr 300px;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* LEFT SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text3);
+    padding: 0 8px;
+    margin-top: 16px;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-label:first-child { margin-top: 0; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text2);
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid transparent;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .project-list { display: flex; flex-direction: column; gap: 4px; }
+
+  .project-item {
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: all 0.2s;
+  }
+
+  .project-item:hover, .project-item.active {
+    border-color: var(--accent);
+    background: rgba(129,140,248,0.08);
+  }
+
+  .project-item-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .project-item-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .project-item-amount {
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    color: var(--success);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-dot.progress { background: var(--platform); box-shadow: 0 0 6px var(--platform); }
+  .status-dot.pending { background: var(--client); box-shadow: 0 0 6px var(--client); }
+  .status-dot.done { background: var(--success); box-shadow: 0 0 6px var(--success); }
+
+  /* CENTER CONTENT */
+  .content {
+    padding: 28px;
+    overflow-y: auto;
+  }
+
+  /* PROJECT HEADER */
+  .project-header {
+    margin-bottom: 28px;
+  }
+
+  .project-header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .project-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* TRUST METER */
+  .trust-meter-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .trust-meter-card::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(129,140,248,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .trust-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .trust-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .trust-threshold {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(129,140,248,0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  /* APPROVAL CIRCLES */
+  .approval-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .approval-card {
+    border-radius: 16px;
+    padding: 20px;
+    border: 2px solid var(--border2);
+    text-align: center;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .approval-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .approval-card.client-card { background: rgba(37,99,235,0.09); }
+  .approval-card.worker-card { background: rgba(16,185,129,0.09); }
+  .approval-card.platform-card { background: rgba(245,158,11,0.09); }
+
+  .approval-card.approved.client-card { border-color: var(--client); box-shadow: 0 0 30px var(--client-glow); }
+  .approval-card.approved.worker-card { border-color: var(--worker); box-shadow: 0 0 30px var(--worker-glow); }
+  .approval-card.approved.platform-card { border-color: var(--platform); box-shadow: 0 0 30px var(--platform-glow); }
+
+  .approval-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    border: 2px solid var(--border2);
+    transition: all 0.3s;
+  }
+
+  .approved .approval-avatar.client { border-color: var(--client); background: var(--client-soft); }
+  .approved .approval-avatar.worker { border-color: var(--worker); background: var(--worker-soft); }
+  .approved .approval-avatar.platform { border-color: var(--platform); background: var(--platform-soft); }
+
+  .approval-name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .approval-vote {
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .client-card .approval-vote { color: var(--client); }
+  .worker-card .approval-vote { color: var(--worker); }
+  .platform-card .approval-vote { color: var(--platform); }
+
+  .approve-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Pretendard', sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .approve-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .approve-btn:hover::before { transform: scaleX(1); }
+  .approve-btn span { position: relative; z-index: 1; }
+
+  .approve-btn.client-btn {
+    background: transparent;
+    border-color: var(--client);
+    color: var(--client);
+  }
+
+  .approve-btn.client-btn::before { background: var(--client); }
+  .approve-btn.client-btn:hover { color: white; }
+
+  .approve-btn.worker-btn {
+    background: transparent;
+    border-color: var(--worker);
+    color: var(--worker);
+  }
+
+  .approve-btn.worker-btn::before { background: var(--worker); }
+  .approve-btn.worker-btn:hover { color: white; }
+
+  .approve-btn.platform-btn {
+    background: transparent;
+    border-color: var(--platform);
+    color: var(--platform);
+  }
+
+  .approve-btn.platform-btn::before { background: var(--platform); }
+  .approve-btn.platform-btn:hover { color: white; }
+
+  .approve-btn.done-btn {
+    background: rgba(34,197,94,0.1);
+    border-color: var(--success);
+    color: var(--success);
+    cursor: default;
+  }
+
+  .approve-btn.disabled-btn {
+    background: transparent;
+    border-color: var(--border2);
+    color: var(--text3);
+    cursor: not-allowed;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    margin-bottom: 8px;
+  }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .progress-pct.below { color: var(--text2); }
+  .progress-pct.above { color: var(--success); }
+
+  .progress-label { font-size: 13px; color: var(--text2); }
+
+  .progress-bar-wrap {
+    height: 12px;
+    background: var(--surface2);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .progress-bar-fill.below {
+    background: linear-gradient(90deg, var(--client) 0%, var(--accent) 100%);
+  }
+
+  .progress-bar-fill.above {
+    background: linear-gradient(90deg, var(--success), #4ade80);
+    box-shadow: 0 0 16px rgba(34,197,94,0.4);
+  }
+
+  .progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: white;
+    opacity: 0.6;
+    border-radius: 2px;
+    animation: pulse-bar 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-bar {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 0.2; }
+  }
+
+  .threshold-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    left: 55%;
+    opacity: 0.6;
+  }
+
+  .threshold-line::before {
+    content: '55%';
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* PAYMENT STATUS */
+  .payment-status-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .payment-info h3 { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+  .payment-amount {
+    font-size: 28px;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: -1px;
+  }
+
+  .payment-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .payment-status.holding {
+    background: rgba(245,158,11,0.12);
+    color: var(--platform);
+    border: 1px solid rgba(245,158,11,0.3);
+  }
+
+  .payment-status.releasing {
+    background: rgba(34,197,94,0.12);
+    color: var(--success);
+    border: 1px solid rgba(34,197,94,0.3);
+    animation: pulse-status 1s ease-in-out infinite;
+  }
+
+  @keyframes pulse-status {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.3); }
+    50% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+  }
+
+  /* TIMELINE */
+  .timeline-section h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 16px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 30px;
+    bottom: 0;
+    width: 1px;
+    background: var(--border2);
+  }
+
+  .timeline-item:last-child::before { display: none; }
+
+  .timeline-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .timeline-dot.client { border-color: var(--client); background: var(--client-soft); }
+  .timeline-dot.worker { border-color: var(--worker); background: var(--worker-soft); }
+  .timeline-dot.platform { border-color: var(--platform); background: var(--platform-soft); }
+  .timeline-dot.system { border-color: var(--accent); background: rgba(129,140,248,0.1); }
+
+  .timeline-content { flex: 1; }
+
+  .timeline-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .timeline-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .timeline-time {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Space Mono', monospace;
+    margin-top: 4px;
+  }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-section {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text3);
+    margin-bottom: 16px;
+  }
+
+  /* PARTICIPANTS */
+  .participant-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .participant-item:last-child { border-bottom: none; }
+
+  .participant-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .participant-info { flex: 1; }
+
+  .participant-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .participant-role {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .participant-vote-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* CONTRACT TERMS */
+  .term-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .term-row:last-child { border-bottom: none; }
+  .term-label { color: var(--text2); }
+  .term-value { font-weight: 600; font-family: 'Space Mono', monospace; font-size: 11px; }
+
+  /* CHAT */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .chat-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 280px;
+  }
+
+  .chat-msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .chat-msg-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .chat-msg-body { flex: 1; }
+
+  .chat-msg-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .chat-msg-name { font-size: 11px; font-weight: 700; }
+  .chat-msg-time { font-size: 10px; color: var(--text3); font-family: 'Space Mono', monospace; }
+
+  .chat-msg-text {
+    font-size: 12px;
+    color: var(--text2);
+    background: var(--surface2);
+    padding: 8px 12px;
+    border-radius: 0 10px 10px 10px;
+    line-height: 1.5;
+    border: 1px solid var(--border);
+  }
+
+  .chat-input-area {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .chat-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: 'Pretendard', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-input::placeholder { color: var(--text3); }
+
+  .chat-send-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chat-send-btn:hover { background: #6366f1; transform: scale(1.05); }
+
+  /* RELEASE ANIMATION */
+  .release-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(219,234,254,0.97);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+    backdrop-filter: blur(10px);
+  }
+
+  .release-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .release-modal {
+    text-align: center;
+    padding: 48px;
+  }
+
+  .release-icon {
+    font-size: 64px;
+    margin-bottom: 24px;
+    display: block;
+    animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes pop-in {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .release-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--success);
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+  }
+
+  .release-desc {
+    font-size: 16px;
+    color: var(--text2);
+    margin-bottom: 32px;
+  }
+
+  .release-amount {
+    font-family: 'Space Mono', monospace;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--success);
+    margin-bottom: 32px;
+    text-shadow: 0 0 40px rgba(34,197,94,0.5);
+  }
+
+  .release-close-btn {
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Pretendard', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .release-close-btn:hover { transform: scale(1.03); background: #16a34a; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* Animations */
+  .fade-in {
+    animation: fadeIn 0.5s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-container">
+    <div class="login-logo">
+      <div class="brand">TrustPay</div>
+      <div class="tagline">// 3자 신뢰 결제 플랫폼</div>
+    </div>
+    <div class="role-cards">
+      <div class="role-card client" onclick="login('client')">
+        <div class="role-icon">👤</div>
+        <div class="role-info">
+          <h3>발주자 (Client)</h3>
+          <p>서비스를 의뢰하고 대금을 지불하는 분</p>
+        </div>
+        <div class="role-arrow">→</div>
+      </div>
+      <div class="role-card worker" onclick="login('worker')">
+        <div class="role-icon">🔧</div>
+        <div class="role-info">
+          <h3>수행자 (Worker)</h3>
+          <p>용역 및 서비스를 제공하는 업체/개인</p>
+        </div>
+        <div class="role-arrow">→</div>
+      </div>
+      <div class="role-card platform" onclick="login('platform')">
+        <div class="role-icon">⚖️</div>
+        <div class="role-info">
+          <h3>플랫폼 (Platform)</h3>
+          <p>중립적 중재자로 신뢰를 보증하는 운영사</p>
+        </div>
+        <div class="role-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">TrustPay</div>
+    <div class="topbar-sep"></div>
+    <div class="project-title">프로젝트 대시보드</div>
+    <div class="topbar-right">
+      <div class="role-badge" id="role-badge"></div>
+      <button class="logout-btn" onclick="logout()">로그아웃</button>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-label">메뉴</div>
+      <div class="nav-item active"><span class="nav-icon">📋</span> 진행 프로젝트</div>
+      <div class="nav-item"><span class="nav-icon">✅</span> 완료 내역</div>
+      <div class="nav-item"><span class="nav-icon">💬</span> 메시지</div>
+      <div class="nav-item"><span class="nav-icon">🔔</span> 알림</div>
+
+      <div class="sidebar-label">내 프로젝트</div>
+      <div class="project-list">
+        <div class="project-item active">
+          <div class="project-item-title">모바일 앱 UI 디자인</div>
+          <div class="project-item-meta">
+            <span class="project-item-amount">₩ 2,500,000</span>
+            <span class="status-dot progress"></span>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-item-title">로고 브랜딩 작업</div>
+          <div class="project-item-meta">
+            <span class="project-item-amount">₩ 800,000</span>
+            <span class="status-dot pending"></span>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-item-title">웹사이트 개발</div>
+          <div class="project-item-meta">
+            <span class="project-item-amount">₩ 5,200,000</span>
+            <span class="status-dot done"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER CONTENT -->
+    <div class="content">
+      <div class="project-header fade-in">
+        <h1>모바일 앱 UI 디자인 프로젝트</h1>
+        <div class="project-meta-row">
+          <span class="meta-chip">📅 2026.02.15 ~ 2026.03.15</span>
+          <span class="meta-chip">🏦 신탁계좌 보관중</span>
+          <span class="meta-chip" id="project-status-chip">⏳ 승인 대기중</span>
+        </div>
+      </div>
+
+      <!-- PAYMENT STATUS -->
+      <div class="payment-status-card fade-in">
+        <div class="payment-info">
+          <h3>신탁 보관 금액</h3>
+          <div class="payment-amount">₩ 2,500,000</div>
+        </div>
+        <div class="payment-status holding" id="payment-status-badge">
+          🔒 신탁 보관중
+        </div>
+      </div>
+
+      <!-- TRUST METER -->
+      <div class="trust-meter-card fade-in">
+        <div class="trust-header">
+          <span class="trust-title">신뢰 승인 현황</span>
+          <span class="trust-threshold">임계값 55% 이상 → 지급</span>
+        </div>
+
+        <!-- APPROVAL CARDS -->
+        <div class="approval-row">
+          <!-- CLIENT -->
+          <div class="approval-card client-card" id="client-card">
+            <div class="approval-avatar client" id="client-avatar">👤</div>
+            <div class="approval-name">김발주 (발주자)</div>
+            <div class="approval-vote" id="client-vote">50%</div>
+            <button class="approve-btn client-btn" id="client-btn" onclick="approve('client')">
+              <span id="client-btn-text">✓ 완료 승인</span>
+            </button>
+          </div>
+
+          <!-- WORKER -->
+          <div class="approval-card worker-card" id="worker-card">
+            <div class="approval-avatar worker" id="worker-avatar">🔧</div>
+            <div class="approval-name">이수행 (수행자)</div>
+            <div class="approval-vote" id="worker-vote">50%</div>
+            <button class="approve-btn worker-btn" id="worker-btn" onclick="approve('worker')">
+              <span id="worker-btn-text">✓ 완료 승인</span>
+            </button>
+          </div>
+
+          <!-- PLATFORM -->
+          <div class="approval-card platform-card" id="platform-card">
+            <div class="approval-avatar platform" id="platform-avatar">⚖️</div>
+            <div class="approval-name">TrustPay (플랫폼)</div>
+            <div class="approval-vote" id="platform-vote">5%</div>
+            <button class="approve-btn platform-btn" id="platform-btn" onclick="approve('platform')">
+              <span id="platform-btn-text">✓ 중재 승인</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PROGRESS BAR -->
+        <div class="progress-section">
+          <div class="progress-labels">
+            <div>
+              <div class="progress-pct below" id="progress-pct">0%</div>
+              <div class="progress-label">현재 승인율</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:13px; color: var(--text2);" id="progress-desc">아직 승인 없음</div>
+              <div style="font-size:11px; color: var(--text3); font-family: 'Space Mono', monospace;">55% 달성 시 지급 실행</div>
+            </div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill below" id="progress-bar" style="width: 0%"></div>
+            <div class="threshold-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="timeline-section fade-in">
+        <h2>프로젝트 타임라인</h2>
+        <div class="timeline" id="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot system">🏦</div>
+            <div class="timeline-content">
+              <div class="timeline-title">신탁 계좌 개설 완료</div>
+              <div class="timeline-desc">은행 신탁에 ₩2,500,000 예치 완료. 3자 승인 전까지 안전 보관됩니다.</div>
+              <div class="timeline-time">2026.02.15 09:00</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot client">👤</div>
+            <div class="timeline-content">
+              <div class="timeline-title">발주자 계약 서명</div>
+              <div class="timeline-desc">김발주님이 전자계약서에 서명했습니다. 프로젝트가 시작되었습니다.</div>
+              <div class="timeline-time">2026.02.15 09:15</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot worker">🔧</div>
+            <div class="timeline-content">
+              <div class="timeline-title">수행자 작업 시작</div>
+              <div class="timeline-desc">이수행님이 모바일 앱 UI 디자인 작업을 시작했습니다.</div>
+              <div class="timeline-time">2026.02.15 10:30</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot worker">🔧</div>
+            <div class="timeline-content">
+              <div class="timeline-title">중간 산출물 제출</div>
+              <div class="timeline-desc">와이어프레임 및 디자인 시스템 초안 첨부 파일 3개 제출되었습니다.</div>
+              <div class="timeline-time">2026.02.20 14:00</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot system">⏳</div>
+            <div class="timeline-content">
+              <div class="timeline-title">최종 납품 완료 — 승인 대기중</div>
+              <div class="timeline-desc">최종 디자인 파일이 납품되었습니다. 3자 승인이 필요합니다.</div>
+              <div class="timeline-time">2026.02.27 11:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <!-- PARTICIPANTS -->
+      <div class="panel-section">
+        <div class="panel-title">참여자</div>
+        <div class="participant-item">
+          <div class="participant-avatar" style="background:var(--client-soft)">👤</div>
+          <div class="participant-info">
+            <div class="participant-name">김발주</div>
+            <div class="participant-role" style="color:var(--client)">CLIENT · 50%</div>
+          </div>
+          <div class="participant-vote-badge" id="client-p-badge" style="background:var(--surface2);color:var(--text3)">대기</div>
+        </div>
+        <div class="participant-item">
+          <div class="participant-avatar" style="background:var(--worker-soft)">🔧</div>
+          <div class="participant-info">
+            <div class="participant-name">이수행</div>
+            <div class="participant-role" style="color:var(--worker)">WORKER · 50%</div>
+          </div>
+          <div class="participant-vote-badge" id="worker-p-badge" style="background:var(--surface2);color:var(--text3)">대기</div>
+        </div>
+        <div class="participant-item">
+          <div class="participant-avatar" style="background:var(--platform-soft)">⚖️</div>
+          <div class="participant-info">
+            <div class="participant-name">TrustPay</div>
+            <div class="participant-role" style="color:var(--platform)">PLATFORM · 5%</div>
+          </div>
+          <div class="participant-vote-badge" id="platform-p-badge" style="background:var(--surface2);color:var(--text3)">대기</div>
+        </div>
+      </div>
+
+      <!-- CONTRACT TERMS -->
+      <div class="panel-section">
+        <div class="panel-title">계약 조건</div>
+        <div class="term-row">
+          <span class="term-label">계약 금액</span>
+          <span class="term-value">₩ 2,500,000</span>
+        </div>
+        <div class="term-row">
+          <span class="term-label">플랫폼 수수료</span>
+          <span class="term-value">₩ 50,000 (2%)</span>
+        </div>
+        <div class="term-row">
+          <span class="term-label">수행자 수령액</span>
+          <span class="term-value">₩ 2,450,000</span>
+        </div>
+        <div class="term-row">
+          <span class="term-label">지급 임계값</span>
+          <span class="term-value" style="color:var(--accent)">55%</span>
+        </div>
+        <div class="term-row">
+          <span class="term-label">자동 승인 기한</span>
+          <span class="term-value">7일 후</span>
+        </div>
+        <div class="term-row">
+          <span class="term-label">신탁 은행</span>
+          <span class="term-value">신한은행</span>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="chat-area">
+        <div class="panel-section" style="border-bottom: none; padding-bottom: 8px;">
+          <div class="panel-title">3자 공유 채팅</div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg">
+            <div class="chat-msg-avatar" style="background:var(--client-soft)">👤</div>
+            <div class="chat-msg-body">
+              <div class="chat-msg-header">
+                <span class="chat-msg-name" style="color:var(--client)">김발주</span>
+                <span class="chat-msg-time">11:02</span>
+              </div>
+              <div class="chat-msg-text">최종 납품물 확인했습니다. 전반적으로 만족스럽네요!</div>
+            </div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-msg-avatar" style="background:var(--worker-soft)">🔧</div>
+            <div class="chat-msg-body">
+              <div class="chat-msg-header">
+                <span class="chat-msg-name" style="color:var(--worker)">이수행</span>
+                <span class="chat-msg-time">11:15</span>
+              </div>
+              <div class="chat-msg-text">감사합니다. 수정 요청 사항 있으시면 말씀해 주세요.</div>
+            </div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-msg-avatar" style="background:var(--platform-soft)">⚖️</div>
+            <div class="chat-msg-body">
+              <div class="chat-msg-header">
+                <span class="chat-msg-name" style="color:var(--platform)">TrustPay</span>
+                <span class="chat-msg-time">11:20</span>
+              </div>
+              <div class="chat-msg-text">납품 확인되었습니다. 각 당사자의 승인 버튼을 눌러주시면 대금이 지급됩니다.</div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <input class="chat-input" id="chat-input" placeholder="메시지 입력..." onkeydown="if(event.key==='Enter') sendChat()">
+          <button class="chat-send-btn" onclick="sendChat()">↑</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- RELEASE OVERLAY -->
+<div class="release-overlay" id="release-overlay">
+  <div class="release-modal">
+    <span class="release-icon">🎉</span>
+    <div class="release-title">대금 지급 완료!</div>
+    <div class="release-desc">신탁 보관 금액이 수행자에게 성공적으로 지급되었습니다.</div>
+    <div class="release-amount">₩ 2,450,000</div>
+    <button class="release-close-btn" onclick="closeRelease()">확인</button>
+  </div>
+</div>
+
+<script>
+  // STATE
+  let currentRole = null;
+  const state = {
+    client: false,
+    worker: false,
+    platform: false
+  };
+
+  const roleNames = {
+    client: '발주자 (Client)',
+    worker: '수행자 (Worker)',
+    platform: '플랫폼 (Platform)'
+  };
+
+  const roleEmojis = {
+    client: '👤',
+    worker: '🔧',
+    platform: '⚖️'
+  };
+
+  const roleColors = {
+    client: 'var(--client)',
+    worker: 'var(--worker)',
+    platform: 'var(--platform)'
+  };
+
+  const roleVotes = { client: 50, worker: 50, platform: 5 };
+
+  // LOGIN
+  function login(role) {
+    currentRole = role;
+    document.getElementById('login-screen').classList.add('hidden');
+
+    setTimeout(() => {
+      const app = document.getElementById('app');
+      app.classList.add('visible');
+
+      // Set role badge
+      const badge = document.getElementById('role-badge');
+      badge.textContent = roleEmojis[role] + ' ' + roleNames[role];
+      badge.className = 'role-badge ' + role;
+
+      updateButtons();
+    }, 400);
+  }
+
+  function logout() {
+    currentRole = null;
+    document.getElementById('app').classList.remove('visible');
+    document.getElementById('login-screen').classList.remove('hidden');
+  }
+
+  // UPDATE BUTTONS based on current role
+  function updateButtons() {
+    ['client', 'worker', 'platform'].forEach(r => {
+      const btn = document.getElementById(r + '-btn');
+      const btnText = document.getElementById(r + '-btn-text');
+
+      if (state[r]) {
+        btn.className = 'approve-btn done-btn';
+        btnText.textContent = '✅ 승인 완료';
+        return;
+      }
+
+      if (r !== currentRole) {
+        btn.className = 'approve-btn disabled-btn';
+        btnText.textContent = '— 타인 권한';
+        return;
+      }
+
+      // Active role
+      btn.className = `approve-btn ${r}-btn`;
+      if (r === 'platform') {
+        btnText.textContent = '✓ 중재 승인';
+      } else {
+        btnText.textContent = '✓ 완료 승인';
+      }
+    });
+  }
+
+  // APPROVE
+  function approve(role) {
+    if (role !== currentRole) return;
+    if (state[role]) return;
+
+    state[role] = true;
+
+    // Update card
+    document.getElementById(role + '-card').classList.add('approved');
+
+    // Update participant badge
+    const badge = document.getElementById(role + '-p-badge');
+    const color = roleColors[role];
+    badge.style.background = color.replace('var(', 'rgba(').replace(')', ', 0.15)');
+
+    const labels = { client: '승인', worker: '승인', platform: '승인' };
+    badge.textContent = '✓ ' + labels[role];
+    badge.style.color = color;
+
+    // Add timeline event
+    addTimelineEvent(role);
+
+    // Update progress
+    updateProgress();
+    updateButtons();
+  }
+
+  function addTimelineEvent(role) {
+    const now = new Date();
+    const timeStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+    const msgs = {
+      client: { title: '발주자 승인 완료', desc: '김발주님이 프로젝트 완료를 승인했습니다. (+50%)', dot: 'client', emoji: '👤' },
+      worker: { title: '수행자 승인 완료', desc: '이수행님이 작업 완료를 확인했습니다. (+50%)', dot: 'worker', emoji: '🔧' },
+      platform: { title: '플랫폼 중재 승인', desc: 'TrustPay가 계약 이행을 검토하고 승인했습니다. (+5%)', dot: 'platform', emoji: '⚖️' }
+    };
+
+    const m = msgs[role];
+    const timeline = document.getElementById('timeline');
+    const item = document.createElement('div');
+    item.className = 'timeline-item fade-in';
+    item.innerHTML = `
+      <div class="timeline-dot ${m.dot}">${m.emoji}</div>
+      <div class="timeline-content">
+        <div class="timeline-title">${m.title}</div>
+        <div class="timeline-desc">${m.desc}</div>
+        <div class="timeline-time">${timeStr}</div>
+      </div>
+    `;
+    timeline.appendChild(item);
+    item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function updateProgress() {
+    let total = 0;
+    if (state.client) total += 50;
+    if (state.worker) total += 50;
+    if (state.platform) total += 5;
+
+    // Cap display at 100%
+    const display = Math.min(total, 100);
+
+    const bar = document.getElementById('progress-bar');
+    const pct = document.getElementById('progress-pct');
+    const desc = document.getElementById('progress-desc');
+    const chipEl = document.getElementById('project-status-chip');
+
+    bar.style.width = Math.min(display, 100) + '%';
+    pct.textContent = display + '%';
+
+    const threshold = 55;
+    const passed = total >= threshold;
+
+    if (passed) {
+      bar.className = 'progress-bar-fill above';
+      pct.className = 'progress-pct above';
+      desc.textContent = '✅ 임계값 달성! 지급 실행';
+      chipEl.textContent = '✅ 승인 완료';
+
+      // Payment status
+      document.getElementById('payment-status-badge').className = 'payment-status releasing';
+      document.getElementById('payment-status-badge').textContent = '💸 대금 지급 실행중';
+
+      // Trigger release
+      setTimeout(() => {
+        document.getElementById('release-overlay').classList.add('show');
+        addFinalTimeline();
+      }, 1200);
+    } else {
+      const remaining = threshold - total;
+      desc.textContent = `${remaining}% 더 필요`;
+    }
+  }
+
+  function addFinalTimeline() {
+    const timeline = document.getElementById('timeline');
+    const item = document.createElement('div');
+    item.className = 'timeline-item fade-in';
+    item.innerHTML = `
+      <div class="timeline-dot system">💸</div>
+      <div class="timeline-content">
+        <div class="timeline-title" style="color:var(--success)">대금 지급 완료</div>
+        <div class="timeline-desc">신탁 보관 금액 ₩2,450,000이 이수행님 계좌로 지급되었습니다.</div>
+        <div class="timeline-time">${new Date().toLocaleString('ko')}</div>
+      </div>
+    `;
+    timeline.appendChild(item);
+  }
+
+  function closeRelease() {
+    document.getElementById('release-overlay').classList.remove('show');
+  }
+
+  // CHAT
+  function sendChat() {
+    if (!currentRole) return;
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+    const nicknames = { client: '김발주', worker: '이수행', platform: 'TrustPay' };
+    const softBgs = { client: 'var(--client-soft)', worker: 'var(--worker-soft)', platform: 'var(--platform-soft)' };
+
+    const msgs = document.getElementById('chat-messages');
+    const msg = document.createElement('div');
+    msg.className = 'chat-msg fade-in';
+    msg.innerHTML = `
+      <div class="chat-msg-avatar" style="background:${softBgs[currentRole]}">${roleEmojis[currentRole]}</div>
+      <div class="chat-msg-body">
+        <div class="chat-msg-header">
+          <span class="chat-msg-name" style="color:${roleColors[currentRole]}">${nicknames[currentRole]}</span>
+          <span class="chat-msg-time">${timeStr}</span>
+        </div>
+        <div class="chat-msg-text">${text}</div>
+      </div>
+    `;
+    msgs.appendChild(msg);
+    msgs.scrollTop = msgs.scrollHeight;
+    input.value = '';
+  }
+</script>
+</body>
+</html>

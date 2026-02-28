@@ -1044,6 +1044,177 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
+
+  /* ============================
+     모바일 반응형 — 옆 스크롤 완전 차단
+  ============================== */
+  @media (max-width: 768px) {
+
+    /* 화면 넘침 원천 차단 */
+    html, body { 
+      overflow-x: hidden; 
+      max-width: 100vw;
+    }
+    * { max-width: 100%; }
+
+    /* 로그인 화면 */
+    .login-container { padding: 20px 16px; max-width: 100%; }
+    .login-logo .brand { font-size: 24px; }
+    .login-logo .tagline { font-size: 16px; }
+    .login-logo { margin-bottom: 28px; }
+    .role-card { padding: 16px; gap: 12px; }
+    .role-icon { width: 40px; height: 40px; font-size: 18px; }
+    .role-info h3 { font-size: 14px; }
+    .role-info p { font-size: 11px; }
+
+    /* 상단 바 */
+    .topbar { padding: 0 12px; gap: 6px; height: 50px; }
+    .topbar-brand { font-size: 14px; }
+    .topbar-sep, .project-title { display: none; }
+    .logout-btn { padding: 5px 10px; font-size: 11px; }
+    .role-badge { font-size: 10px; padding: 3px 8px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* 메인 레이아웃: 3컬럼 → 완전 1컬럼 */
+    .main-layout {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    /* 사이드바: 가로 탭으로 */
+    .sidebar {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: visible;
+      gap: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .sidebar::-webkit-scrollbar { display: none; }
+    .sidebar-label { display: none; }
+    .nav-item { 
+      white-space: nowrap; 
+      font-size: 12px; 
+      padding: 7px 11px;
+      flex-shrink: 0;
+    }
+    .project-list { 
+      flex-direction: row; 
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .project-item { 
+      min-width: 130px;
+      max-width: 150px;
+      flex-shrink: 0;
+    }
+    .project-item-title { font-size: 11px; }
+    .project-item-amount { font-size: 10px; }
+
+    /* 중앙 콘텐츠 */
+    .content { 
+      padding: 14px; 
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .project-header { margin-bottom: 16px; }
+    .project-header h1 { font-size: 16px; word-break: keep-all; }
+    .project-meta-row { gap: 8px; }
+    .meta-chip { font-size: 10px; }
+
+    /* 신뢰 미터 카드 */
+    .trust-meter-card { padding: 16px; margin-bottom: 14px; }
+    .trust-header { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 16px; }
+    .trust-title { font-size: 12px; }
+    .trust-threshold { font-size: 11px; }
+
+    /* 승인 카드: 3열 → 1열 */
+    .approval-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .approval-card { padding: 14px; }
+    .approval-avatar { width: 40px; height: 40px; font-size: 18px; margin-bottom: 8px; }
+    .approval-name { font-size: 12px; margin-bottom: 3px; }
+    .approval-vote { font-size: 16px; margin-bottom: 10px; }
+    .approve-btn { font-size: 13px; padding: 11px; }
+
+    /* 진행률 */
+    .progress-pct { font-size: 20px; }
+    .progress-label { font-size: 11px; }
+    .progress-bar-wrap { height: 10px; }
+
+    /* 결제 상태 카드 */
+    .payment-status-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .payment-amount { font-size: 20px; letter-spacing: -0.5px; }
+    .payment-status { font-size: 12px; padding: 8px 14px; width: 100%; justify-content: center; }
+
+    /* 타임라인 */
+    .timeline-section h2 { font-size: 12px; margin-bottom: 12px; }
+    .timeline-item { gap: 12px; padding-bottom: 16px; }
+    .timeline-dot { width: 28px; height: 28px; font-size: 12px; }
+    .timeline-title { font-size: 13px; }
+    .timeline-desc { font-size: 11px; }
+    .timeline-time { font-size: 10px; }
+
+    /* 오른쪽 패널 */
+    .right-panel {
+      border-left: none;
+      border-top: 1px solid var(--border);
+      width: 100%;
+    }
+    .panel-section { padding: 14px; }
+    .panel-title { font-size: 10px; }
+
+    /* 참여자 */
+    .participant-avatar { width: 32px; height: 32px; font-size: 14px; border-radius: 8px; }
+    .participant-name { font-size: 12px; }
+    .participant-role { font-size: 10px; }
+    .participant-vote-badge { font-size: 10px; padding: 2px 6px; }
+
+    /* 계약 조건 */
+    .term-row { font-size: 11px; padding: 7px 0; }
+    .term-value { font-size: 10px; }
+
+    /* 채팅 */
+    .chat-messages { max-height: 180px; padding: 12px; gap: 10px; }
+    .chat-msg-avatar { width: 26px; height: 26px; font-size: 12px; }
+    .chat-msg-text { font-size: 12px; padding: 7px 10px; }
+    .chat-msg-name { font-size: 11px; }
+    .chat-input-area { padding: 10px 12px; }
+    .chat-input { font-size: 13px; padding: 9px 10px; }
+    .chat-send-btn { width: 38px; height: 38px; font-size: 16px; }
+
+    /* 릴리즈 모달 */
+    .release-modal { padding: 32px 20px; }
+    .release-icon { font-size: 48px; margin-bottom: 16px; }
+    .release-title { font-size: 22px; }
+    .release-desc { font-size: 13px; margin-bottom: 20px; }
+    .release-amount { font-size: 32px; margin-bottom: 24px; }
+    .release-close-btn { padding: 12px 32px; font-size: 15px; }
+  }
+
+  /* 소형 폰 (380px 이하) */
+  @media (max-width: 380px) {
+    .content { padding: 12px; }
+    .project-header h1 { font-size: 14px; }
+    .payment-amount { font-size: 18px; }
+    .trust-meter-card { padding: 12px; }
+    .approval-vote { font-size: 15px; }
+    .approve-btn { font-size: 12px; }
+  }
 </style>
 </head>
 <body>

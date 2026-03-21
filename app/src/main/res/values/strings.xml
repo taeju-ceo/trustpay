@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">충전 리워드</string>
+    <string name="close_overlay">오버레이 닫기</string>
+
+    <string name="ad_text_1">지금 충전하면서 포인트를 적립하세요! 매일 충전할 때마다 10원씩 자동 적립됩니다. TrustPay와 함께 스마트한 충전 생활을 시작하세요! ⚡💰</string>
+    <string name="ad_text_2">TrustPay 충전 리워드 — 충전만 해도 돈이 쌓인다! 지금 바로 시작하세요. 매월 최대 300원까지 적립 가능! 🎁</string>
+
+    <string name="usage_guide">1. 오버레이 권한을 허용해 주세요.\n2. 충전기를 연결하면 자동으로 충전 화면이 나타납니다.\n3. 충전 화면이 표시되면 10원이 자동 적립됩니다.\n4. 적립된 포인트는 앱에서 확인할 수 있습니다.\n5. X 버튼을 눌러 충전 화면을 닫을 수 있습니다.</string>
+</resources>

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#DD000000">
+
+    <!-- Close button (top-right) -->
+    <ImageButton
+        android:id="@+id/btnCloseOverlay"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="40dp"
+        android:layout_marginEnd="16dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/close_overlay"
+        android:src="@android:drawable/ic_menu_close_clear_cancel"
+        android:tint="#FFFFFF" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Credit notification (shows when 10 won is credited) -->
+        <TextView
+            android:id="@+id/tvCreditNotification"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="60dp"
+            android:background="@drawable/bg_credit_badge"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="12dp"
+            android:text="+10원 적립 완료!"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="visible" />
+
+        <!-- Battery level display -->
+        <TextView
+            android:id="@+id/tvBatteryLevel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="0%"
+            android:textColor="#4CAF50"
+            android:textSize="64sp"
+            android:textStyle="bold" />
+
+        <!-- Charging status -->
+        <TextView
+            android:id="@+id/tvChargingStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="충전 중 ⚡"
+            android:textColor="#AAAAAA"
+            android:textSize="18sp" />
+
+        <!-- Battery progress bar -->
+        <ProgressBar
+            android:id="@+id/progressBattery"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginHorizontal="32dp"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/progress_battery" />
+
+        <!-- Charging source -->
+        <TextView
+            android:id="@+id/tvChargingSource"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="충전 방식: -"
+            android:textColor="#BBBBBB"
+            android:textSize="14sp" />
+
+        <!-- Battery temperature -->
+        <TextView
+            android:id="@+id/tvBatteryTemperature"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="배터리 온도: -"
+            android:textColor="#BBBBBB"
+            android:textSize="14sp" />
+
+        <!-- Current balance on overlay -->
+        <TextView
+            android:id="@+id/tvOverlayBalance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_balance_pill"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="8dp"
+            android:text="보유 포인트: 0원"
+            android:textColor="#FFD700"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Scrolling ad text area -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_ad_banner"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="[광고]"
+                android:textColor="#888888"
+                android:textSize="10sp" />
+
+            <!-- Primary scrolling ad text -->
+            <TextView
+                android:id="@+id/tvScrollingAd"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="marquee"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
+                android:singleLine="true"
+                android:text="@string/ad_text_1"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
+            <!-- Secondary scrolling ad text -->
+            <TextView
+                android:id="@+id/tvScrollingAd2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="marquee"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
+                android:singleLine="true"
+                android:text="@string/ad_text_2"
+                android:textColor="#CCCCCC"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Swipe/close hint -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="32dp"
+            android:text="X 버튼을 눌러 닫기"
+            android:textColor="#666666"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+</FrameLayout>
